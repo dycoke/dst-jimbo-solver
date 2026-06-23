@@ -1,0 +1,25 @@
+# Build outputs
+/build/
+/cmake-build-*/
+/balatro_cli
+/balatro_cli_tests
+*.o
+*.obj
+*.d
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Generated solver caches
+/.balatro_cache/
+
+# Local-only validation and writing drafts
+/tests/
+compile_flags.txt
+
+# OS/editor noise
+.DS_Store
+*.swp
+*.swo
