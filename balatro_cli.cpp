@@ -422,6 +422,16 @@ static ScoreDelta finalDeltaFromCards(const std::array<int,5>& cards, Joker joke
     return finalDeltaFromCards(fiveCardsFromMask(finalHand, "final hand"), joker);
 }
 
+static Agg aggForFullHand(u64 mask, Joker joker) {
+    ScoreDelta d = finalDeltaFromCards(fiveCardsFromMask(mask, "full hand"), joker);
+    Agg a;
+    a.count = 1;
+    a.sum_dc = d.chips;
+    a.sum_dm = d.mult;
+    a.sum_dc_dm = (i64)d.chips * (i64)d.mult;
+    return a;
+}
+
 static std::pair<int,int> applyDiscardEffects(Joker joker, u64 kept, u64 discarded,
                                               u64 prevKeptMask,
                                               int chips, int mult,
@@ -539,12 +549,13 @@ struct AggTable {
     std::vector<Agg> data;
 
     AggTable() : idx(FULL_DECK_N) {}
-    AggTable(int n_, Joker j) : n(n_), joker(j), idx(n_), data((size_t)idx.total) {}
+    // Store only subsets of size 0..4 (offset[5] entries); size-5 is computed.
+    AggTable(int n_, Joker j) : n(n_), joker(j), idx(n_), data((size_t)idx.offset[5]) {}
 
-    const Agg& get(u64 mask) const {
-        static const Agg zero{};
+    Agg get(u64 mask) const {
+        if (popcount64(mask) == 5) return aggForFullHand(mask, joker);
         i64 id = idx.index(mask);
-        if (id < 0 || id >= (i64)data.size()) return zero;
+        if (id < 0 || id >= (i64)data.size()) return Agg{};
         return data[(size_t)id];
     }
     Agg& at(u64 mask) {
@@ -562,8 +573,9 @@ static void addFinalHandToAgg(AggTable& table, const std::array<int,5>& c) {
     one.sum_dm = d.mult;
     one.sum_dc_dm = (i64)d.chips * (i64)d.mult;
 
+    // Skip m == 31 (the full five-card subset); aggForFullHand handles it.
     std::array<u64, 32> subsets{};
-    for (int m = 0; m < 32; ++m) {
+    for (int m = 0; m < 31; ++m) {
         if (m) {
             int b = __builtin_ctz(m);
             subsets[m] = subsets[m & (m - 1)] | bitOf(c[b]);
@@ -716,10 +728,11 @@ struct DeadView {
         auto t0 = std::chrono::steady_clock::now();
         int n = table.n;
         auto cards = cardsFromMask(allDeckMask(n) & ~dead);
+        // Only size 0..4 are stored; size-5 is computed in get().
         i64 totalMasks = 0;
-        for (int k = 0; k <= 5; ++k) totalMasks += countMasksFromCards(cards, k, table.idx);
+        for (int k = 0; k <= 4; ++k) totalMasks += countMasksFromCards(cards, k, table.idx);
         ProgressBar progress("Dead-card view", totalMasks, verbose);
-        for (int k = 0; k <= 5; ++k) {
+        for (int k = 0; k <= 4; ++k) {
             auto visit = [&](u64 s) {
                 i64 id = table.idx.index(s);
                 data[(size_t)id] = getWithoutDeadOnFly(table, s, dead);
@@ -738,6 +751,8 @@ struct DeadView {
 
     Agg get(u64 subset) const {
         if (subset & dead) return Agg{};
+        // A_D(S) for |S|=5 is just w(S) (only the hand itself contains all five).
+        if (popcount64(subset) == 5) return aggForFullHand(subset, base->joker);
         i64 id = base->idx.index(subset);
         if (id < 0 || id >= (i64)data.size()) return Agg{};
         return data[(size_t)id];
