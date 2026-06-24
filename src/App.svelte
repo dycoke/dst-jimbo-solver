@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import CardFace from './lib/CardFace.svelte';
   import MiniCards from './lib/MiniCards.svelte';
-  import { fmt, isRedSuit, RANKS, SUITS, SUIT_SYM, symbol } from './lib/cards.js';
+  import { fmt, fmtEv, isRedSuit, RANKS, SUITS, SUIT_SYM, symbol } from './lib/cards.js';
   import { JOKERS } from './lib/jokers.js';
   import { SolverPool } from './lib/solver.js';
 
@@ -469,10 +469,10 @@
           </div>
 
           <div class="result">
-            <div class="best-line">
-              <span>Best</span>
-              <MiniCards cards={best.discard} />
-              <b>{fmt(best.ev)}</b>
+            <div class="result-head">
+              <span></span>
+              <span>Discard</span>
+              <span>Exp. points</span>
             </div>
             <div class="move-list">
               {#each topMoves as move, index}
@@ -483,7 +483,7 @@
                 >
                   <span>{index + 1}</span>
                   <MiniCards cards={move.discard} />
-                  <b>{fmt(move.ev)}</b>
+                  <b>{fmtEv(move.ev)}</b>
                 </button>
               {/each}
             </div>

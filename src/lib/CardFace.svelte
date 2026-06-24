@@ -52,7 +52,7 @@
     font-family: var(--font-mono);
     font-weight: 700;
     box-shadow: var(--card-shadow);
-    transition: border-color 120ms ease;
+    transition: transform 140ms ease, border-color 120ms ease, box-shadow 140ms ease;
   }
 
   .card-face::after {
@@ -148,7 +148,8 @@
 
   .selected {
     border-color: var(--red);
-    box-shadow: 0 0 0 3px var(--red-soft), var(--card-shadow);
+    box-shadow: 0 0 0 3px var(--red-soft), 0 14px 24px rgb(24 26 24 / 14%);
+    transform: translateY(-10px);
   }
 
   .card-face:disabled {
@@ -160,6 +161,11 @@
   @media (hover: hover) {
     .card-face:not(:disabled):hover {
       border-color: var(--focus);
+      transform: translateY(-4px);
+    }
+
+    .card-face.selected:hover {
+      transform: translateY(-10px);
     }
   }
 </style>

@@ -46,3 +46,10 @@ export function symbol(card) {
 export function fmt(value) {
   return Math.round(value).toLocaleString();
 }
+
+export function fmtEv(value) {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
