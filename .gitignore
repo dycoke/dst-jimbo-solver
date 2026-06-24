@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Web dependencies / generated bundles
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Solver table cache (CLI)
+.balatro_cache/
+
+# Native CLI build artifacts
+balatro_cli
+*.o
+build/
+CMakeCache.txt
+CMakeFiles/
